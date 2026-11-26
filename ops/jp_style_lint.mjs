@@ -50,8 +50,11 @@ const sentences = body
   .split(/(?<=[。！？])|\n/)
   .map(s => s.trim())
   .filter(s => s.length > 5);
-const desumasu = sentences.filter(s => /(です|ます|ません|でした|ましょう)[。！？]?$/.test(s)).length;
-const dearu = sentences.filter(s => /(である|だ|た|る|い)[。！？]?$/.test(s) && !/(です|ます)[。！？]?$/.test(s)).length;
+// 「〜しました」「〜ください」は、ですます調の過去形・依頼形。以前は末尾の「た」「い」で
+// である調に誤計上していたため、ですます側に数え、である調の判定から除く（2026-11-26）
+const DESUMASU_END = /(です|ます|ません|でした|ました|ましょう|ください)[。！？]?$/;
+const desumasu = sentences.filter(s => DESUMASU_END.test(s)).length;
+const dearu = sentences.filter(s => /(である|だ|た|る|い)[。！？]?$/.test(s) && !DESUMASU_END.test(s)).length;
 if (desumasu > 0 && dearu > 0) {
   const minority = Math.min(desumasu, dearu);
   const ratio = minority / (desumasu + dearu);
