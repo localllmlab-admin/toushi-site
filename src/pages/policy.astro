@@ -1,5 +1,6 @@
 ---
 import Base from "../layouts/Base.astro";
+import ProvenanceSection from "../components/ProvenanceSection.astro";
 import { SITE_NAME, SITE_URL } from "../lib/seo.mjs";
 
 // 編集方針ページは E-E-A-T の根拠ページ。誰が・どういう基準で書いているかを機械可読にする。
@@ -14,17 +15,18 @@ const jsonLd = [{
   about: { "@type": "Organization", name: SITE_NAME, url: SITE_URL },
 }];
 ---
-<Base jsonLd={jsonLd} title="編集方針" description="投資の学び舎の編集方針。出典をA（公的機関）〜E（編集部調べ）で等級表示する基準、人によるレビュー体制、広告掲載方針、免責事項を公開しています。">
+<Base jsonLd={jsonLd} title="編集方針" description="投資の学び舎の編集方針。出典をA（公的機関）〜E（編集部調べ）で等級表示する基準、AIによる下書きと人によるレビューの工程、広告掲載方針、免責事項を公開しています。">
   <header class="page-head">
     <div class="container">
       <p class="eyebrow">Editorial Policy</p>
       <h1>編集方針</h1>
-      <p class="lead">誰が、どういう基準で書き、どう確かめているか。出典の等級、レビューと鮮度の管理、広告掲載の方針を公開しています。</p>
+      <p class="lead">誰が、どういう基準で書き、どう確かめているか。出典の等級、レビューと鮮度の管理、記事の作り方（AIによる下書き）、広告掲載の方針を公開しています。</p>
       <nav class="ptoc" aria-label="このページの目次">
         <ol>
           <li><a href="#promise">私たちの約束</a></li>
           <li><a href="#grades">出典の等級制</a></li>
           <li><a href="#review">レビューと鮮度の管理</a></li>
+          <li><a href="#how-we-make">記事の作り方</a></li>
           <li><a href="#dont">やらないこと</a></li>
           <li><a href="#ads">広告掲載の方針</a></li>
           <li><a href="#repro">再現性の担保</a></li>
@@ -65,11 +67,13 @@ const jsonLd = [{
 
   <h2 id="review">レビューと鮮度の管理</h2>
   <ul>
-    <li>すべての記事は<strong>人間のレビュー承認</strong>を経てから公開されます。下書き段階の自動生成物が公開されることはありません。</li>
+    <li>すべての記事は、運営者が全文を読んで承認（<strong>人間のレビュー承認</strong>）してから公開します。AIの下書きを未確認のまま公開することはありません。</li>
     <li>各記事に「最終更新日」と「レビュー日」を表示します。</li>
     <li>レビューから1年を超えた記事は再レビュー対象として検出され、内容を再確認します。</li>
     <li>出典リンクは定期的に死活監視し、リンク切れは修正します。</li>
   </ul>
+
+  <ProvenanceSection />
 
   <h2 id="dont">やらないこと</h2>
   <ul>

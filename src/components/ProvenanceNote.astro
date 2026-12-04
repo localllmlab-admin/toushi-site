@@ -1,0 +1,26 @@
+---
+/** 記事の上部に置く、作り方（How）の1行。文面は src/config/provenance.ts（さとコスパと共通の部品） */
+import { PROVENANCE } from "../config/provenance";
+
+interface Props {
+  /** 記事ごとの確認日（このサイトでは reviewedAt＝運営者が全文を読んで承認した日） */
+  checkedAt?: Date | string;
+}
+const { checkedAt } = Astro.props;
+const dateText = checkedAt
+  ? new Intl.DateTimeFormat("ja-JP", { year: "numeric", month: "long", day: "numeric", timeZone: "Asia/Tokyo" }).format(new Date(checkedAt))
+  : "";
+const text = checkedAt ? PROVENANCE.checkedNote.replace("{date}", dateText) : PROVENANCE.uncheckedNote;
+---
+<p class="provenance-note" data-provenance="article" data-provenance-checked={checkedAt ? "true" : "false"}>
+  {text}<a href={`${PROVENANCE.aboutPath}#${PROVENANCE.anchorId}`}>{PROVENANCE.noteLinkText}</a>
+</p>
+
+<style>
+  .provenance-note {
+    color: var(--color-text-muted, #666);
+    font-size: 0.8rem;
+    line-height: 1.6;
+    margin: 0.6rem 0 0;
+  }
+</style>

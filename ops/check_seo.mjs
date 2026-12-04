@@ -249,6 +249,33 @@ const robotsTxt = join(DIST, "robots.txt");
 if (!existsSync(robotsTxt)) add("ERROR", "robots-txt", "robots.txt がない");
 else if (!readFileSync(robotsTxt, "utf8").includes("Sitemap:")) add("ERROR", "robots-txt", "robots.txt に Sitemap 行がない");
 
+// 15. 「誰が・どうやって・なぜ」の開示（src/config/provenance.ts・Google の Who/How/Why）
+// 全記事ページに作り方の1行が1回・編集方針の節へのリンク・本文・レビュー日の文面があり、編集方針に節があること。
+// レイアウトの差し替えで黙って消えると、AIで下書きしている開示が抜けたまま公開される。
+{
+  const conf = readFileSync("src/config/provenance.ts", "utf8");
+  const pickConf = (key) => conf.match(new RegExp(`${key}:\\s*"([^"]+)"`))?.[1];
+  const aboutPath = pickConf("aboutPath");
+  const anchorId = pickConf("anchorId");
+  if (!aboutPath || !anchorId) add("ERROR", "provenance", "src/config/provenance.ts から aboutPath / anchorId を読めない（キー名の変更？）");
+  const href = `${aboutPath}#${anchorId}`;
+  const bad = [];
+  for (const p of articlePages) {
+    const notes = [...p.html.matchAll(/<p class="provenance-note[^"]*" data-provenance="article" data-provenance-checked="(true|false)"[^>]*>([\s\S]*?)<\/p>/g)];
+    if (notes.length !== 1) { bad.push(`${p.url} (開示${notes.length}個)`); continue; }
+    const [, checked, inner] = notes[0];
+    if (!inner.includes(`href="${href}"`)) bad.push(`${p.url} (リンク先が ${href} でない)`);
+    if (inner.replace(/<[^>]+>/g, "").trim().length < 30) bad.push(`${p.url} (本文が短い)`);
+    if (checked !== "true") bad.push(`${p.url} (レビュー日なし)`);
+  }
+  if (articlePages.length === 0) add("ERROR", "provenance", "記事ページが0件（検査対象の抽出が壊れている）");
+  if (bad.length) add("ERROR", "provenance", `作り方の開示が無い・不正な記事 ${bad.length}件 / 全${articlePages.length}件`, bad);
+  const policy = pages.find((p) => p.url === aboutPath);
+  if (!policy || !policy.html.includes('data-provenance="about"') || (policy.html.match(new RegExp(`id="${anchorId}"`, "g")) ?? []).length !== 1) {
+    add("ERROR", "provenance", `${aboutPath} に「記事の作り方」の節（id="${anchorId}"）が1個ない`);
+  }
+}
+
 // --- 出力 ---------------------------------------------------------------
 const order = { ERROR: 0, WARN: 1 };
 findings.sort((a, b) => order[a.level] - order[b.level]);

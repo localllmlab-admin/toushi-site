@@ -1,0 +1,17 @@
+---
+/** 編集方針（運営者情報）ページの「誰が・どうやって・なぜ」の節。文面は src/config/provenance.ts（さとコスパと共通の部品） */
+import { PROVENANCE } from "../config/provenance";
+const c = PROVENANCE.correction;
+---
+<section data-provenance="about">
+  <h2 id={PROVENANCE.anchorId}>{PROVENANCE.heading}</h2>
+  <h3>誰が</h3>
+  <p>{PROVENANCE.who}</p>
+  <h3>どうやって</h3>
+  <ul>
+    {PROVENANCE.how.map((step) => <li>{step}</li>)}
+  </ul>
+  <h3>なぜ</h3>
+  <p>{PROVENANCE.why}</p>
+  <p>{c.text}<a href={c.href}>{c.linkText}</a>{c.after}</p>
+</section>
